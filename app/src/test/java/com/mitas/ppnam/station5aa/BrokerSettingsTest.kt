@@ -7,36 +7,35 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Broker configuration mirrors Station 2's AppSettings: sensible defaults for the transport,
- * but NO default credentials — a shared username/password baked into the APK is exactly what
- * the Schema 4.1 handoff forbids, so an unprovisioned device must report no credential.
+ * Broker configuration mirrors Station 2's AppSettings: out of the box every handheld points at
+ * the Mitas site broker (mqtt://10.50.50.1:1883, no TLS) with the site's default credential.
  */
 class BrokerSettingsTest {
 
     @Test
-    fun `defaults point at the production broker over TLS websockets with no credential`() {
+    fun `defaults point at the Mitas site broker over plain mqtt with its credential`() {
         val settings = BrokerSettings()
-        assertEquals("mqtt.sysone.co.za", settings.host)
-        assertEquals(443, settings.port)
-        assertTrue(settings.useWebSocket)
-        assertTrue(settings.useTls)
-        assertEquals("", settings.username)
-        assertEquals("", settings.password)
+        assertEquals("10.50.50.1", settings.host)
+        assertEquals(1883, settings.port)
+        assertFalse(settings.useWebSocket)
+        assertFalse(settings.useTls)
+        assertEquals("Mitas", settings.username)
+        assertEquals("Mit@s007", settings.password)
     }
 
     @Test
-    fun `an unprovisioned device has no broker credential`() {
-        assertFalse(BrokerSettings().hasBrokerCredential)
+    fun `a fresh install has the default broker credential`() {
+        assertTrue(BrokerSettings().hasBrokerCredential)
     }
 
     @Test
     fun `a username without a password is not a credential`() {
-        assertFalse(BrokerSettings(username = "scanner_7").hasBrokerCredential)
+        assertFalse(BrokerSettings(username = "scanner_7", password = "").hasBrokerCredential)
     }
 
     @Test
     fun `a password without a username is not a credential`() {
-        assertFalse(BrokerSettings(password = "s3cret").hasBrokerCredential)
+        assertFalse(BrokerSettings(username = "", password = "s3cret").hasBrokerCredential)
     }
 
     @Test

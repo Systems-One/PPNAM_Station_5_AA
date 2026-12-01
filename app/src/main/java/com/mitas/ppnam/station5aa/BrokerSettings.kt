@@ -3,25 +3,25 @@ package com.mitas.ppnam.station5aa
 /**
  * Broker configuration, mirroring Station 2's AppSettings.
  *
- * ### Broker credentials have NO defaults
+ * ### Default broker: the Mitas site broker
  *
- * [username] and [password] previously existed as `admin`/`admin` constants inside MqttManager.
- * The Schema 4.1 handoff blocks production on the absence of exactly that: shared handheld
- * credentials, source-code credentials, and APK constants must all be gone, and each handheld
- * must have its own broker credential. A default here is an APK constant — it ships inside the
- * app to every device — so the only correct default is empty.
+ * A freshly installed handheld connects to the site broker — `mqtt://10.50.50.1:1883`, plain TCP
+ * (no WebSocket, no TLS) — as `Mitas`, without being configured by hand. Every field stays
+ * editable in Settings, and a value saved there wins over these defaults. Be aware of what the
+ * default credential trades away: it is an APK constant shipped to every device, readable by
+ * anyone who unpacks the APK, so it is only as safe as the broker ACL behind it.
  *
  * The password is never persisted in this form. [SecureCredentialStore] holds it encrypted under
  * an Android Keystore key; this field carries it in memory only, between being read out of that
  * store and being handed to the MQTT client.
  */
 data class BrokerSettings(
-    val host: String = "mqtt.sysone.co.za",
-    val port: Int = 443,
-    val useWebSocket: Boolean = true,
-    val useTls: Boolean = true,
-    val username: String = "",
-    val password: String = "",
+    val host: String = "10.50.50.1",
+    val port: Int = 1883,
+    val useWebSocket: Boolean = false,
+    val useTls: Boolean = false,
+    val username: String = "Mitas",
+    val password: String = "Mit@s007",
 ) {
     /** True once this handheld has been provisioned with its own broker credential. */
     val hasBrokerCredential: Boolean

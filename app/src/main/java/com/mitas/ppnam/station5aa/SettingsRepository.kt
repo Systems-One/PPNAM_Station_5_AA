@@ -37,10 +37,9 @@ class SettingsRepository(context: Context) {
             port = prefs.getInt(Keys.MQTT_PORT, defaults.port),
             useWebSocket = prefs.getBoolean(Keys.MQTT_USE_WEBSOCKET, defaults.useWebSocket),
             useTls = prefs.getBoolean(Keys.MQTT_USE_TLS, defaults.useTls),
-            // No `?: "admin"`. An unprovisioned handheld reports no credential rather than
-            // silently presenting a shared one — see BrokerSettings.hasBrokerCredential.
-            username = prefs.getString(Keys.MQTT_USERNAME, null).orEmpty(),
-            password = credentialStore.retrieve().orEmpty(),
+            // Until Settings saves its own, the handheld uses the site broker's default credential.
+            username = prefs.getString(Keys.MQTT_USERNAME, null) ?: defaults.username,
+            password = credentialStore.retrieve() ?: defaults.password,
         )
     }
 
